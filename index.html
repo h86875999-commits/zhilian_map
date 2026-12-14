@@ -8,13 +8,14 @@
         body, html { margin: 0; padding: 0; height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
         #map { height: 100%; width: 100%; background-color: #e5e3df; }
 
-        /* ===== 侧边栏（改造为可折叠） ===== */
+        /* ===== 侧边栏（可折叠） ===== */
         .sidebar {
             position: absolute; top: 20px; left: 20px; width: 280px;
             background: white; border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 10;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 100; /* 提高层级防止被地图遮挡 */
             display: flex; flex-direction: column; max-height: 85vh; 
             overflow: hidden; /* 外层隐藏，内部滚动 */
+            transition: width 0.2s ease; /* 宽度过渡动画 */
         }
 
         /* 折叠状态的样式 */
@@ -48,6 +49,7 @@
             padding: 0 20px 15px; overflow-y: auto;
             display: flex; flex-direction: column;
         }
+        /* 折叠时隐藏内容区 */
         .sidebar.collapsed .sidebar-body { display: none; }
 
         /* ===== 原有筛选控件样式 ===== */
@@ -85,13 +87,12 @@
         }
     </style>
     
-    <!-- ⚠️ 注意：去掉 defer 或 async，确保地图 API 优先加载 -->
     <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB5wHlaWUxsoxDrf0FoSexVIMEYCVAr0VE"></script>
 </head>
 <body>
 
     <div class="sidebar" id="sidebar">
-        <!-- 新增：折叠/展开头部 -->
+        <!-- 折叠/展开头部 -->
         <div class="sidebar-header" id="sidebar-toggle">
             <span>筛选条件</span>
             <span class="header-right">
@@ -322,11 +323,15 @@
             const sidebar = document.getElementById('sidebar');
             const header  = document.getElementById('sidebar-toggle');
 
-            // 手机端默认折叠（只留一行）
+            // 如果你希望电脑端一打开也默认折叠，把下面这行注释取消掉即可：
+            // sidebar.classList.add('collapsed');
+
+            // 手机端（屏幕较窄时）默认折叠
             if (window.matchMedia('(max-width: 600px)').matches) {
                 sidebar.classList.add('collapsed');
             }
 
+            // 点击头部即可折叠/展开
             header.addEventListener('click', () => {
                 sidebar.classList.toggle('collapsed');
             });
